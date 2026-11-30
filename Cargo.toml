@@ -2,6 +2,7 @@
 name = "kpass"
 version = "0.1.0"
 edition = "2021"
+license = "BSD-3-Clause"
 description = "Kubernetes credentials from a password manager, cached in locked memory"
 
 [dependencies]

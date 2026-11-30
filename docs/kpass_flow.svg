@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 500" width="1020" height="500"
+     role="img" aria-labelledby="title desc" font-family="Helvetica, Arial, sans-serif">
+  <title id="title">How kpass works</title>
+  <desc id="desc">Setup: the original kubeconfig is stored encrypted in pass, and kpass
+    pubconfig writes a public kubeconfig without secrets that refers to kpass. Use: kubectl
+    reads the public kubeconfig and runs kpass credential, which gets the credential from
+    the kpass daemon or, on a cache miss, from pass show, decrypted with the YubiKey.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+            orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+    <style>
+      .box   { stroke-width: 1.5; }
+      .plain { fill: #fdecec; stroke: #b42318; }
+      .safe  { fill: #e8f1fb; stroke: #1d5fa8; }
+      .mem   { fill: #fff4dc; stroke: #a15c00; }
+      .tool  { fill: #f3f4f6; stroke: #4b5563; }
+      .key   { fill: #ffffff; stroke: #4b5563; stroke-dasharray: 5 4; }
+      .head  { font-size: 15px; font-weight: bold; fill: #111827; }
+      .sub   { font-size: 12.5px; fill: #374151; }
+      .lane  { font-size: 14px; font-weight: bold; fill: #111827; }
+      .label { font-size: 12px; fill: #374151; }
+      .mono  { font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: 10.5px;
+               fill: #111827; }
+      .line  { stroke: #374151; stroke-width: 1.5; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1020" height="500" fill="#ffffff"/>
+
+  <text x="30" y="40" class="lane">1. Setup, once per cluster</text>
+  <text x="30" y="60" class="label">The secrets go into pass; only a kubeconfig without
+    secrets stays on disk.</text>
+
+  <rect x="30" y="90" width="240" height="80" rx="8" class="box plain"/>
+  <text x="150" y="122" text-anchor="middle" class="head">Original kubeconfig</text>
+  <text x="150" y="146" text-anchor="middle" class="sub">token or client key in plaintext</text>
+
+  <rect x="390" y="90" width="240" height="80" rx="8" class="box safe"/>
+  <text x="510" y="122" text-anchor="middle" class="head">pass entry work/prod</text>
+  <text x="510" y="146" text-anchor="middle" class="sub">GPG encrypted at rest</text>
+
+  <rect x="750" y="90" width="240" height="120" rx="8" class="box safe"/>
+  <text x="870" y="118" text-anchor="middle" class="head">Public kubeconfig</text>
+  <text x="870" y="140" text-anchor="middle" class="sub">~/.kube/prod.yaml, no secrets</text>
+  <text x="764" y="166" class="mono">exec:</text>
+  <text x="776" y="181" class="mono">command: kpass</text>
+  <text x="776" y="196" class="mono">args: credential work/prod alice</text>
+
+  <line x1="270" y1="130" x2="388" y2="130" class="line" marker-end="url(#arrow)"/>
+  <text x="330" y="120" text-anchor="middle" class="mono">pass insert -m</text>
+
+  <line x1="630" y1="130" x2="748" y2="130" class="line" marker-end="url(#arrow)"/>
+  <text x="690" y="120" text-anchor="middle" class="mono">kpass pubconfig</text>
+
+  <text x="30" y="345" class="lane">2. Every kubectl call</text>
+  <text x="30" y="365" class="label">kubectl asks kpass for the credential.</text>
+
+  <rect x="750" y="380" width="240" height="80" rx="8" class="box tool"/>
+  <text x="870" y="412" text-anchor="middle" class="head">kubectl / helm / k9s</text>
+  <text x="870" y="436" text-anchor="middle" class="sub">used as usual</text>
+
+  <rect x="390" y="380" width="240" height="80" rx="8" class="box tool"/>
+  <text x="510" y="412" text-anchor="middle" class="head">kpass credential</text>
+  <text x="510" y="436" text-anchor="middle" class="sub">started by kubectl</text>
+
+  <rect x="30" y="380" width="240" height="80" rx="8" class="box mem"/>
+  <text x="150" y="412" text-anchor="middle" class="head">kpass daemon</text>
+  <text x="150" y="436" text-anchor="middle" class="sub">locked memory, 60 min lifetime</text>
+
+  <line x1="870" y1="380" x2="870" y2="212" class="line" marker-end="url(#arrow)"/>
+  <text x="858" y="300" text-anchor="end" class="label">reads</text>
+
+  <line x1="748" y1="420" x2="632" y2="420" class="line" marker-start="url(#arrow)"
+        marker-end="url(#arrow)"/>
+  <text x="690" y="410" text-anchor="middle" class="label">exec plugin</text>
+  <text x="690" y="438" text-anchor="middle" class="label">credential via pipe</text>
+
+  <line x1="388" y1="420" x2="272" y2="420" class="line" marker-start="url(#arrow)"
+        marker-end="url(#arrow)"/>
+  <text x="330" y="410" text-anchor="middle" class="label">Unix socket,</text>
+  <text x="330" y="438" text-anchor="middle" class="label">same user only</text>
+
+  <line x1="510" y1="380" x2="510" y2="172" class="line" marker-end="url(#arrow)"/>
+  <text x="522" y="268" class="mono">pass show</text>
+  <text x="522" y="285" class="label">on a cache miss</text>
+
+  <rect x="150" y="240" width="240" height="64" rx="8" class="box key"/>
+  <text x="270" y="266" text-anchor="middle" class="head">YubiKey</text>
+  <text x="270" y="288" text-anchor="middle" class="sub">holds the private key, asks for PIN</text>
+  <line x1="390" y1="272" x2="510" y2="272" class="line" stroke-dasharray="5 4"/>
+</svg>
