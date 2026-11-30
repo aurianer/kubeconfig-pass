@@ -38,7 +38,7 @@ GPG is GNU Privacy Guard, the encryption tool behind `pass`.
 | Platform | State |
 |---|---|
 | Linux | Built and tested, including against a real `kubectl` |
-| macOS | Code is written for it but has never been compiled or run on a Mac |
+| macOS | Builds and passes the tests in CI; not tried with a real `pass`, YubiKey or `kubectl` |
 | Windows | Not supported |
 
 Only `pass` is supported as the secret manager. Token and client-certificate users are
